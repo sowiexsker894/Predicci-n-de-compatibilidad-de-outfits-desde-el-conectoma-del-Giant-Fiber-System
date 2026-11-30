@@ -1,0 +1,6 @@
+{
+  "rama": "fase-gfs-tuning",
+  "torch": "2.14.1+cu130",
+  "dispositivo": "cuda",
+  "minutos": 13.5
+}

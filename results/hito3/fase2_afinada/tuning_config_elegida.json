@@ -1,0 +1,16 @@
+{
+  "gfs_a": {
+    "pasos": 3,
+    "peso_mse": 1.0,
+    "weight_decay": 0.0001,
+    "lr": 0.001,
+    "lote": 512
+  },
+  "mlp": {
+    "pasos": 4,
+    "peso_mse": 3.0,
+    "weight_decay": 0.001,
+    "lr": 0.0003,
+    "lote": 512
+  }
+}
