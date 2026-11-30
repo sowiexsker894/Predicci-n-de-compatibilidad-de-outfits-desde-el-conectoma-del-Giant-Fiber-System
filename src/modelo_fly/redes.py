@@ -30,8 +30,9 @@ def _softplus_inv(w):
 
 
 class RedGFS(nn.Module):
-    def __init__(self, n_entrada, conteo, signo, idx_entrada, idx_ttmn, idx_dlmn, entrenar_pesos=True):
+    def __init__(self, n_entrada, conteo, signo, idx_entrada, idx_ttmn, idx_dlmn, entrenar_pesos=True, pasos=PASOS):
         super().__init__()
+        self.pasos = pasos  # perilla de la fase de tuning (07e); el valor por defecto es el original
         post, pre = np.nonzero(conteo)
         w0 = np.log1p(conteo)
         suma = w0.sum(axis=1, keepdims=True)
@@ -60,7 +61,7 @@ class RedGFS(nn.Module):
         u[:, self.idx_entrada] = self.entrada(x)
         W = self.matriz()
         h = activar(u)
-        for _ in range(PASOS):
+        for _ in range(self.pasos):
             h = activar(h @ W.T + self.sesgo + u)
         return h
 
@@ -95,19 +96,20 @@ def ancho_mlp(n_entrada, objetivo):
 
 
 def entrenar(modelo, X, real, score, X_val, real_val, score_val, semilla, epocas=40, paciencia=5,
-             lote=512, lr=1e-3, dispositivo="cpu"):
-    """Entrena con AdamW y se queda con la época de menor pérdida en validación."""
+             lote=512, lr=1e-3, dispositivo="cpu", peso_mse=1.0, weight_decay=1e-4):
+    """Entrena con AdamW y se queda con la época de menor pérdida en validación.
+    Pérdida = BCE(TTMn) + `peso_mse` · MSE(DLMn). Los valores por defecto reproducen el 07b."""
     torch.manual_seed(semilla)
     modelo.to(dispositivo)
     t = lambda a: torch.tensor(np.asarray(a), dtype=torch.float32, device=dispositivo)
     X, real, score = t(X), t(real), t(score) / 7
     X_val, real_val, score_val = t(X_val), t(real_val), t(score_val) / 7
-    opt = torch.optim.AdamW([p for p in modelo.parameters() if p.requires_grad], lr=lr, weight_decay=1e-4)
+    opt = torch.optim.AdamW([p for p in modelo.parameters() if p.requires_grad], lr=lr, weight_decay=weight_decay)
     gen = torch.Generator(device="cpu").manual_seed(semilla)
 
     def perdida(xb, rb, sb):
         lt, d = modelo(xb)
-        return F.binary_cross_entropy_with_logits(lt, rb) + F.mse_loss(d, sb)
+        return F.binary_cross_entropy_with_logits(lt, rb) + peso_mse * F.mse_loss(d, sb)
 
     mejor, estado, sin_mejora, curva = np.inf, None, 0, []
     for epoca in range(epocas):

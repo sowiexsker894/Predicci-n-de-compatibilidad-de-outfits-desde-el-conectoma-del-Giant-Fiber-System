@@ -66,8 +66,17 @@ def _distintos(ids_por_outfit, orden, n):
     return elegidos
 
 
-def recomendar(user_id, ruta_bd, deepfm, rf_ttmn, rf_dlmn, semilla=None, escribir=True, bd=None):
+def cargar_gfs(root):
+    """Red GFS afinada (notebook 07e) y sus α, β elegidos en validación. Solo se usa con fase2="gfs"."""
+    from .gfs_numpy import GFSNumpy, cargar_meta
+    return GFSNumpy(root / "models" / "gfs_afinada_pesos.npz"), cargar_meta(root)
+
+
+def recomendar(user_id, ruta_bd, deepfm, rf_ttmn, rf_dlmn, semilla=None, escribir=True, bd=None,
+               fase2="rf", gfs=None):
     """Devuelve (candidatos, recomendaciones) del usuario y, si `escribir`, los guarda en el Excel.
+    `fase2="rf"` (por defecto) usa el Random Forest; `fase2="gfs"` usa la red GFS afinada, con
+    `gfs=cargar_gfs(root)` (α y β propios, elegidos en validación). El camino "rf" no cambia.
     `bd` (lo que devuelve `leer_bd`) evita volver a leer el libro cuando se recomienda a muchos."""
     bd = leer_bd(ruta_bd) if bd is None else bd
     usuarios = bd["usuarios"]
@@ -95,10 +104,20 @@ def recomendar(user_id, ruta_bd, deepfm, rf_ttmn, rf_dlmn, semilla=None, escribi
     X = codificar(outfits, atrib)
     U = np.array([fila_u[user_id]] * len(outfits))
     p_dfm = deepfm.predecir(U, X)
-    p_ttmn = rf_ttmn.predict_proba(X)[:, 1]
-    dlmn = rf_dlmn.predict(X)
+    alfa, beta, experimento = ALFA, BETA, EXPERIMENTO
+    if fase2 == "gfs":
+        if gfs is None:
+            raise ValueError('fase2="gfs" necesita gfs=cargar_gfs(root)')
+        (red, meta) = gfs
+        p_ttmn, dlmn = red.predecir(X)
+        alfa, beta, experimento = meta["alfa"], meta["beta"], "4 · DeepFM + GFS afinada"
+    elif fase2 == "rf":
+        p_ttmn = rf_ttmn.predict_proba(X)[:, 1]
+        dlmn = rf_dlmn.predict(X)
+    else:
+        raise ValueError('fase2 debe ser "rf" o "gfs"')
     top = max(1, int(TOP * len(outfits)))
-    final = dos_etapas(p_dfm[None], p_ttmn[None], dlmn[None], ALFA, BETA, top)[0]
+    final = dos_etapas(p_dfm[None], p_ttmn[None], dlmn[None], alfa, beta, top)[0]
     en_top = final >= 2  # dos_etapas suma 2 a los del top
     orden = np.argsort(-final, kind="stable")
 
@@ -111,7 +130,7 @@ def recomendar(user_id, ruta_bd, deepfm, rf_ttmn, rf_dlmn, semilla=None, escribi
     elegidos = _distintos(outfits, [i for i in orden if en_top[i]], N_RECOMENDACIONES)
     recomendaciones = pd.DataFrame({
         "user_id": user_id, "outfit_id": [ids_outfit[i] for i in elegidos],
-        "item_ids": ["|".join(outfits[i]) for i in elegidos], "experimento": EXPERIMENTO,
+        "item_ids": ["|".join(outfits[i]) for i in elegidos], "experimento": experimento,
         "p_deepfm": p_dfm[elegidos].round(5), "p_ttmn": p_ttmn[elegidos].round(5), "dlmn": dlmn[elegidos].round(3),
         "score_final": (final[elegidos] - 2).round(5), "rango": np.arange(1, len(elegidos) + 1),
         "origen": "recomendar", "fecha": ahora})
