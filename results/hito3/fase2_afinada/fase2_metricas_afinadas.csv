@@ -1,0 +1,27 @@
+modelo,semilla,AUC_TTMn,MAE_DLMn
+xgboost,0,0.63957,0.17946
+random_forest,0,0.62326,0.18997
+gfs_a (07b),0,0.57466,0.35292
+gfs_a (07b),1,0.56876,0.36148
+gfs_a (07b),2,0.50424,0.30798
+mlp (07b),0,0.64345,0.26761
+mlp (07b),1,0.64784,0.3103
+mlp (07b),2,0.64422,0.30324
+gfs_barajada (07b),0,0.57898,0.28076
+gfs_barajada (07b),1,0.50347,0.30577
+gfs_barajada (07b),2,0.50407,0.31808
+gfs_b (07b),0,0.5457,0.4212
+gfs_b (07b),1,0.5386,0.40819
+gfs_b (07b),2,0.50362,0.34934
+GFS AFINADA,0,0.59146,0.32538
+GFS AFINADA,1,0.57162,0.33742
+GFS AFINADA,2,0.50317,0.32971
+MLP afinado,0,0.64721,0.26115
+MLP afinado,1,0.64882,0.23521
+MLP afinado,2,0.64551,0.2466
+GFS barajada (config GFS),0,0.54972,0.28721
+GFS barajada (config GFS),1,0.54128,0.2997
+GFS barajada (config GFS),2,0.50576,0.30316
+GFS pesos fijos (config GFS),0,0.50829,0.41235
+GFS pesos fijos (config GFS),1,0.52153,0.43496
+GFS pesos fijos (config GFS),2,0.5051,0.3278

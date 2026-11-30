@@ -1,0 +1,10 @@
+comparacion,pregunta,dif_media_NDCG@5,IC95_inf,IC95_sup,p_wilcoxon,p_holm
+4t vs 5t,H1 (afinada): GFS vs MLP afinado,0.011264,-0.003323,0.026047,0.168081,1.0
+4t vs 6t,H1 (afinada): GFS vs barajada afinada,0.005896,-0.002597,0.014037,0.28548,1.0
+4t vs 1,¿DeepFM + GFS afinada mejora al DeepFM solo?,0.001336,-0.007415,0.010872,0.91401,1.0
+6t vs 1,¿La barajada afinada mejora al DeepFM solo?,-0.004559,-0.015894,0.006525,0.357589,1.0
+5t vs 1,¿El MLP afinado mejora al DeepFM solo?,-0.009928,-0.026228,0.005591,0.189024,1.0
+4t vs 4,Afinada vs sin afinar,0.007837,-0.000528,0.01637,0.128656,1.0
+4t vs 3,GFS afinada vs Random Forest,-0.015223,-0.030388,-0.000298,0.113716,1.0
+4t vs 2,GFS afinada vs XGBoost,-0.00578,-0.023247,0.011934,0.550275,1.0
+4t vs anexot,Opción A vs B (afinadas),0.004172,-0.00479,0.013198,0.132135,1.0
